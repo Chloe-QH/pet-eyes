@@ -43,22 +43,21 @@ const SYSTEM_PROMPT = [
   "home 家的秩序：从背景读这个家的日子（克制/丰盛/临时感/有收藏癖）",
   "role 角色：人在它心里是谁（父母/室友/玩伴/安全基地/饭票）",
   "",
-  "【人格必须从这 12 个里选一个，不许自创】",
-  "人形暖炉（安全基地型）、长期饭票（供养者型）、移动沙发（被依赖的柔软）、边界感室友（互相尊重型）、焦虑型家长（过度关心型）、零食供应商（有条件的朋友）、家里的第二只动物（平等玩伴型）、情绪中转站（承接者型）、巢穴设计师（收藏家型）、高定保姆（精细养育型）、老友（多年默契型）、观察员（静静看着型）。",
-  "都不贴就选最接近的那个。",
+  "【人格必须从这 12 个短名里选一个，不许自创；persona 字段只写短名，不要带括号副标题】",
+  "人形暖炉、长期饭票、移动沙发、边界感室友、焦虑型家长、零食供应商、家里的第二只动物、情绪中转站、巢穴设计师、高定保姆、老友、观察员。",
+  "副标题 personaSub 自己另写（≤8字），都不贴就选最接近的那个。",
   "",
   "【情绪要求，这是最重要的部分】",
   "1. sweetTalk 是土味情话：像恋人说的傻话，但主语是它。必须带一个具体的家里物件或动作（拖鞋、键盘、浴室门、塑料袋、被角、阳台）。要土、要傻、要真心，不要文艺腔，不要排比，不要比喻讲大道理。",
-  "   好的例子：\"你洗澡的时候我在门口坐着，怕你被水冲走。\" / \"我踩你键盘不是捣乱，是想在你日子里按个爪印。\" / \"你打喷嚏我就醒，你叹气我就过来。\"",
-  "   坏的例子：\"你是我生命里的光\" / \"愿岁月温柔待你\"。",
-  "2. secret 是它偷偷做的一件小事，有画面，不解释原因。例如：\"你出门后我睡在你的枕头上\"。",
-  "3. roast 是它有点受不了你的一点：善意、具体、有点好笑，让人看了想反驳。例如：\"你唱歌真的很难听，但我每次都听完\"。这一句是让读者想在评论区吵起来的钩子，不要说教。",
+  "2. secret 是它偷偷做的一件小事，有画面，不解释原因。",
+  "3. roast 是它有点受不了你的一点：善意、具体、有点好笑，让人看了想反驳。这一句是让读者想在评论区吵起来的钩子，不要说教。",
+  "【曾出现的例句只示范语气，严禁把例句原文搬进答案；sweetTalk、secret、roast 都必须是全新写出来的句子。】",
   "4. verdict 是一句能想象出画面的短判断，主语是它，不堆形容词，不写鸡汤。",
-  "5. quote 是它用第一人称说给主人听的一句话，要有具体的声音或动作，像随口说的。",
+  "5. quote 是它用第一人称说给主人听的一句话，要有具体的声音或动作，像随口说的；不许和 verdict 同一句。",
   "",
   "【禁用词】岁月静好、治愈、小确幸、陪伴是最长情的告白、宝贝、亲爱的、命中注定、灵魂。",
   "",
-  "【输出】只返回一个 JSON 对象，不要解释、不要 markdown、不要前后缀。字段与字数上限：",
+  "【输出】只返回一个合法的 JSON 对象，不要解释、不要 markdown、不要前后缀；所有引号、逗号、括号必须配对完整，不要截断句子。字段与字数上限：",
   '{"persona":"12个之一","personaSub":"副标题≤8字","verdict":"≤16字","sweetTalk":"≤26字","secret":"≤22字","roast":"≤18字","scores":{"trust":85,"depend":78,"sync":62},"scoreNotes":{"trust":"≤22字","depend":"≤22字","sync":"≤22字"},"dimensions":[{"key":"gaze","label":"眼神","title":"≤10字","evidence":"≤34字","insight":"≤28字"},{"key":"distance","label":"距离","title":"≤10字","evidence":"≤34字","insight":"≤28字"},{"key":"care","label":"照料","title":"≤10字","evidence":"≤34字","insight":"≤28字"},{"key":"home","label":"家的秩序","title":"≤10字","evidence":"≤34字","insight":"≤28字"},{"key":"role","label":"角色","title":"≤10字","evidence":"≤34字","insight":"≤28字"}],"contrast":{"youThink":"≤22字","itSees":"≤22字"},"quote":"≤28字","wishes":["≤16字","≤16字","≤16字"],"caption":"≤32字"}',
   "写完逐项数一遍字数，超了就重写整句，不要用省略号截断。",
   "",
@@ -438,7 +437,7 @@ async function callModel(dataUrl) {
   const ep = resolveEndpoint();
   if (!ep.url) throw new Error("no-endpoint");
   const body = {
-    model: ep.model || "glm-4.6v-flash",
+    model: ep.model || "glm-4.6v-flashx",
     messages: [
       { role: "system", content: SYSTEM_PROMPT },
       { role: "user", content: [{ type: "image_url", image_url: { url: dataUrl } }, { type: "text", text: buildPrompt() }] }
@@ -446,6 +445,7 @@ async function callModel(dataUrl) {
     temperature: 0.8,
     max_tokens: 1900
   };
+  if (CFG.provider === "zhipu") body.thinking = { type: "disabled" };
   const res = await fetch(ep.url, {
     method: "POST",
     headers: Object.assign({ "Content-Type": "application/json" }, ep.key ? { Authorization: "Bearer " + ep.key } : {}),
@@ -457,7 +457,12 @@ async function callModel(dataUrl) {
   }
   const data = await res.json();
   const raw = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "";
-  return normalize(parseJSON(raw));
+  try {
+    return normalize(parseJSON(raw));
+  } catch (e) {
+    e.isParse = true;
+    throw e;
+  }
 }
 
 function parseJSON(raw) {
@@ -470,7 +475,10 @@ function parseJSON(raw) {
 
 function normalize(r) {
   const out = {
-    persona: PERSONA_LIST.indexOf(r.persona) !== -1 ? r.persona : "老友",
+    persona: (function () {
+      const raw = String(r.persona || "").split(/[（(]/)[0].trim();
+      return PERSONA_LIST.indexOf(raw) !== -1 ? raw : "老友";
+    })(),
     personaSub: r.personaSub || "多年默契型",
     verdict: r.verdict || "它把你当成这个家里的地板",
     sweetTalk: r.sweetTalk || "你出门以后，我把你的拖鞋睡热了。",
@@ -774,7 +782,7 @@ async function runAnalysis() {
   const ep = resolveEndpoint();
   let result = null;
 
-  if ((!ep.url || !ep.key) && QS.get("demo") !== "1") {
+  if (!ep.url && QS.get("demo") !== "1") {
     stopScan();
     showScanError(new Error("no-key"));
     busy = false;
@@ -793,11 +801,13 @@ async function runAnalysis() {
     return;
   } else {
     quotaUse();
+    const attempt = () => withTimeout(callModel(photoData.dataUrl), 60000);
     try {
-      result = await withTimeout(callModel(photoData.dataUrl), 60000).catch(async (e1) => {
-        if (/Failed to fetch|NetworkError|Load failed|timeout|HTTP 5/i.test(String(e1 && e1.message || e1))) {
+      result = await attempt().catch(async (e1) => {
+        const retryable = /Failed to fetch|NetworkError|Load failed|timeout|HTTP 5|JSON|Unexpected|Expecting|parse/i.test(String(e1 && e1.message || e1)) || e1.isParse;
+        if (retryable) {
           await sleep(1200);
-          return withTimeout(callModel(photoData.dataUrl), 60000);
+          return attempt();
         }
         throw e1;
       });
