@@ -2,8 +2,8 @@
  * 配置 —— 唯一需要改的文件
  *
  * 一、模型
- *   现在前端直连百炼（Key 就在下面）。站点公开 = Key 公开，这是已知取舍。
- *   被蹭光了就换掉 apiKey，或者以后接一个网关（见 README）。
+ *   智谱不允许浏览器跨域直连：走云函数代理时 Key 只放函数环境变量 ZHIPU_KEY，这里 apiKey 留空；
+ *   直连模式（百炼）才把 Key 写在下面。被蹭光了就换掉 apiKey。
  *
  * 二、收款
  *   payImage 指向你的收款码图片，放 assets/pay.png。
@@ -22,12 +22,12 @@ window.PET_CONFIG = {
 
   /* ---- 模型 ---- */
   provider: "zhipu",                   // zhipu = 智谱（视觉模型免费，推荐）；dashscope = 百炼（按量付费）
-  apiKey: "",                          // 填智谱 Key：open.bigmodel.cn → API Keys（形如 xxxxxxxx.yyyyyyyy）
-  endpoint: "",                        // 留空 = 前端直连；填了就走网关
+  apiKey: "",                          // 直连模式才填；走 proxy 时 Key 放在云函数环境变量 ZHIPU_KEY，这里留空
+  endpoint: "https://1515413159-h7y5midlrn.ap-guangzhou.tencentscf.com", // 腾讯云函数 URL（代理转发智谱，Key 在函数环境变量里）
   providers: {
     zhipu: {
       endpoint: "https://open.bigmodel.cn/api/paas/v4/chat/completions",
-      model: "glm-4.6v-flash"          // 免费视觉模型；更准的付费版是 glm-4.6v（1元/百万输入）
+      model: "glm-4.6v-flashx"       // 轻量视觉模型，便宜稳定；glm-4.6v-flash 免费但当前 429 拥挤
     },
     dashscope: {
       endpoint: "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
