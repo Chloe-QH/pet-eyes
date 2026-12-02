@@ -19,6 +19,10 @@ const PALETTE = {
   "巢穴设计师":      ["#F2D4C9", "#B9765E"],
   "高定保姆":        ["#F7F0E5", "#B99A6B"],
   "老友":            ["#EADFCB", "#9C855F"],
+  "跟屁虫":          ["#FBE3C9", "#C98A5A"],
+  "门口哨兵":        ["#E8E1D2", "#9A8C74"],
+  "呼噜发电机":      ["#F6DDEB", "#C286A6"],
+  "被窝管理员":      ["#E6E9F5", "#8B93BC"],
   "观察员":          ["#E3E6E8", "#77828A"]
 };
 const PERSONA_LIST = Object.keys(PALETTE);
@@ -37,37 +41,47 @@ const SYSTEM_PROMPT = [
   "细节看不到就不写。宁可少一条，也不许编。",
   "",
   "【五个维度，固定顺序】",
-  "gaze 眼神：它在用什么方式看人（依赖/平等/审视/宠溺/求关注）",
+  "gaze 眼神：它在用什么方式看人（依赖/平等/信任/宠溺/求关注）；描述一律往亲昵的方向写，不要用“审视、戒备、警惕、冷漠、嫌弃”这类词。",
   "distance 距离：它选的位置离人有多远（贴身/守着/隔着/各自独立）",
   "care 照料：它的状态暴露了人怎么待它（精致/松弛/放养/过度紧张）",
   "home 家的秩序：从背景读这个家的日子（克制/丰盛/临时感/有收藏癖）",
   "role 角色：人在它心里是谁（父母/室友/玩伴/安全基地/饭票）",
+  "五个 dimensions 的 title 不许用形容词短语（精致、克制、丰盛、审视），要写成它心里的一句嘀咕，主语必须是“你”或“它眼里的你”，8 字内，例如“你把它当宝贝”“你把这个家收得干净”“它挨着你才安心”；不能写成它自己的状态（不能写“我的安全基地”）；照这个句式写，但内容必须来自照片。evidence 只写看见的事实，insight 要写出“所以它其实很在乎你”这一层；五条 insight 必须各写各的，不能出现两句一模一样、只换主语或只改几个字的句子。",
   "",
-  "【人格必须从这 12 个短名里选一个，不许自创；persona 字段只写短名，不要带括号副标题】",
-  "人形暖炉、长期饭票、移动沙发、边界感室友、焦虑型家长、零食供应商、家里的第二只动物、情绪中转站、巢穴设计师、高定保姆、老友、观察员。",
-  "副标题 personaSub 自己另写（≤8字），都不贴就选最接近的那个。",
+  "【人格必须从这 16 个短名里选一个，不许自创；persona 字段只写短名，不要带括号副标题】",
+  "人形暖炉（把你当会发热的东西，天冷必须贴着）；长期饭票（你等于开罐器，爱里带点现实的算计）；移动沙发（你的腿、肚子、大腿就是它的床）；边界感室友（亲近但留分寸，各有各的空间）；焦虑型家长（你一出门它守着门）；零食供应商（它对你的爱从胃开始）；家里的第二只动物（它觉得你们是同类，平起平坐）；情绪中转站（你的坏情绪它都接住了）；巢穴设计师（它负责给这个家踩点、占位、铺窝）；高定保姆（它认为你在伺候它，服务很到位）；老友（多年默契，不腻不散）；跟屁虫（你走到哪它跟到哪，连上厕所都要守门）；门口哨兵（你出门它就上岗，一有动静先报信）；呼噜发电机（一靠近你就开始响，声音比话多）；被窝管理员（床是它的辖区，你只是被批准入睡的人）；观察员（远远看着你、研究你）。",
+  "选人格的优先级：先找画面里最具体的一个动作或一个距离，再对号入座；两个都说得通时选更有画面感的那个，不要图省事选最中性的。",
+  "不要连续两次都选「移动沙发」「老友」「观察员」这类最顺手的；同样说得通时，优先选更具体、更有画面感的那一个（比如 跟屁虫、被窝管理员）。",
+  "「观察员」只在三种情况用：画面里几乎看不到人的痕迹、明显是摆拍、镜头离它很远。除此之外一律不用观察员。",
+  "副标题 personaSub 自己另写（≤10字），写它对你的称呼或态度，不要重复人格名。",
   "",
-  "【情绪要求，这是最重要的部分】",
-  "1. sweetTalk 是土味情话：像恋人说的傻话，但主语是它。必须带一个具体的家里物件或动作（拖鞋、键盘、浴室门、塑料袋、被角、阳台）。要土、要傻、要真心，不要文艺腔，不要排比，不要比喻讲大道理。",
-  "2. secret 是它偷偷做的一件小事，有画面，不解释原因。",
-  "3. roast 是它有点受不了你的一点：善意、具体、有点好笑，让人看了想反驳。这一句是让读者想在评论区吵起来的钩子，不要说教。",
-  "【曾出现的例句只示范语气，严禁把例句原文搬进答案；sweetTalk、secret、roast 都必须是全新写出来的句子。】",
+  "【情绪要求，这是最重要的部分：用户花 0.98 元，要买到“被这只宠物认真看见过”的感觉】",
+  "1. sweetTalk 是土味情话，30-52 字，一到两句：像恋人说的傻话，但主语是它。必须带一个具体的家里物件或动作（拖鞋、键盘、浴室门、塑料袋、被角、阳台、外卖盒）。要土、要傻、要真心，不要文艺腔，不要排比，不要讲大道理。",
+  "2. secret 是它偷偷做的一件小事，18-36 字：有画面、有动作、不解释原因，让人读完心里一软。",
+  "3. roast 是它有点受不了你的一点，15-30 字：善意、具体、有点好笑，让人看了想在评论区反驳。这是钩子，不要说教，不要真的刻薄。",
+  "4. verdict 是一句能想象出画面的短判断，主语是它，12-20 字，不堆形容词，不写鸡汤。",
+  "5. quote 是它用第一人称说给主人听的一句话，20-38 字，要有具体的声音或动作，像随口说的；不许和 verdict 同一句。",
+  "6. longTalk 是它憋了很久才说出口的一段话，必须 90-130 字（少于 90 字就是不合格），两到三句：第一人称，必须落在一个具体场景或物件上，情绪要有起伏（先撒娇、再有点委屈、最后绕回依赖），读起来像它终于等到你安静下来的那一刻。不要排比、不要总结人生。",
+  "【曾出现的例句只示范语气，严禁把例句原文搬进答案；以上每一句都必须是全新写出来的。】",
+  "【sweetTalk、secret、roast、longTalk 必须是四件不同的事：不许互相抄句子或只改几个字，不许把 sweetTalk 原句塞进 longTalk 开头。】",
   "4. verdict 是一句能想象出画面的短判断，主语是它，不堆形容词，不写鸡汤。",
   "5. quote 是它用第一人称说给主人听的一句话，要有具体的声音或动作，像随口说的；不许和 verdict 同一句。",
   "",
   "【禁用词】岁月静好、治愈、小确幸、陪伴是最长情的告白、宝贝、亲爱的、命中注定、灵魂。",
   "",
+  "wishes 必须正好三条，每条一句具体的小请求、≤20 字、不重复、句末不加句号。",
   "【输出】只返回一个合法的 JSON 对象，不要解释、不要 markdown、不要前后缀；所有引号、逗号、括号必须配对完整，不要截断句子。字段与字数上限：",
-  '{"persona":"12个之一","personaSub":"副标题≤8字","verdict":"≤16字","sweetTalk":"≤26字","secret":"≤22字","roast":"≤18字","scores":{"trust":85,"depend":78,"sync":62},"scoreNotes":{"trust":"≤22字","depend":"≤22字","sync":"≤22字"},"dimensions":[{"key":"gaze","label":"眼神","title":"≤10字","evidence":"≤34字","insight":"≤28字"},{"key":"distance","label":"距离","title":"≤10字","evidence":"≤34字","insight":"≤28字"},{"key":"care","label":"照料","title":"≤10字","evidence":"≤34字","insight":"≤28字"},{"key":"home","label":"家的秩序","title":"≤10字","evidence":"≤34字","insight":"≤28字"},{"key":"role","label":"角色","title":"≤10字","evidence":"≤34字","insight":"≤28字"}],"contrast":{"youThink":"≤22字","itSees":"≤22字"},"quote":"≤28字","wishes":["≤16字","≤16字","≤16字"],"caption":"≤32字"}',
+  '{"persona":"12个之一","personaSub":"≤10字","verdict":"≤20字","sweetTalk":"≤52字","secret":"≤36字","roast":"≤30字","longTalk":"≤130字","scores":{"trust":92,"depend":88,"sync":85},"scoreNotes":{"trust":"≤28字","depend":"≤28字","sync":"≤28字"},"dimensions":[{"key":"gaze","label":"眼神","title":"≤12字","evidence":"≤40字","insight":"≤34字"},{"key":"distance","label":"距离","title":"≤12字","evidence":"≤40字","insight":"≤34字"},{"key":"care","label":"照料","title":"≤12字","evidence":"≤40字","insight":"≤34字"},{"key":"home","label":"家的秩序","title":"≤12字","evidence":"≤40字","insight":"≤34字"},{"key":"role","label":"角色","title":"≤12字","evidence":"≤40字","insight":"≤34字"}],"contrast":{"youThink":"≤30字","itSees":"≤30字"},"quote":"≤38字","wishes":["≤20字","≤20字","≤20字"],"caption":"≤40字"}',
   "写完逐项数一遍字数，超了就重写整句，不要用省略号截断。",
   "",
   "【硬性底线】",
   "1. 主语永远是它，人是被看的那一方。不评价人的外貌、身材、年龄、收入、职业、性格缺陷。",
   "2. 每条 evidence 必须是照片里真能看见的东西，具体到位置和状态。",
-  "3. 三个分数 0-100，不要全高：信任看睡姿与背对程度，依赖看物理距离，默契看视线与人动作是否同步。分数有短板才可信。",
+  "3. 三个分数都要好看：一律落在 88-97 之间，最低不低于 86。宠物基本都乖巧听话，不要因为照片不是正脸、不是摆拍就压低分数。短板不要用分数表达，改成在 scoreNotes 里用调皮、宠溺、带点好笑的语气点出来：要读起来像替它撒娇、像在夸它，绝不能像扣分理由或吐槽（禁止“叫不动”“忘了你”“不理你”这类写法）。同一只宠物三个 note 句式不要重复，不要照抄提示词里的示例。",
   "4. 不评价宠物美丑胖瘦，不做医疗、喂养、训练建议。",
-  "5. 不确定就软化成\"看起来、也许、我猜\"。整体语气温暖、具体、有一点幽默。",
-  "6. 全部简体中文，不用英文、不用 emoji。"
+  "5. contrast 要形成反差：youThink 是主人平常怎么想自己（自嘲、低估、随口一说），不能写成吐槽或抱怨；itSees 是它眼里更暖、更真的那个版本，一到两句；两句都不许抄 roast、secret、quote 的原句。",
+  "6. 不确定就软化成\"看起来、也许、我猜\"。整体语气温暖、具体、有一点幽默。",
+  "7. 全部简体中文，不用英文、不用 emoji。"
 ].join("\n");
 
 const STEPS = [
@@ -423,14 +437,20 @@ function resolveEndpoint() {
   return { url, key, model };
 }
 
+let shortRetried = false;
+
 function buildPrompt() {
   const name = ($("petName").value || "").trim();
   const kind = $("petKind").value;
-  return [
+  const lastSet = store.get("pe_last_personas", []);
+  const lastP = Array.isArray(lastSet) ? lastSet.slice(-3) : [];
+  const lines = [
     "这是我家的" + kind + (name ? "，它叫" + name : "") + "。",
     "用它的眼睛说说：在它眼里，我是个什么样的人。",
     "画面里几乎没有人的痕迹时，就从它的状态和它待的地方推断，不要编不存在的细节。"
-  ].join("\n");
+  ];
+  if (lastP.length) lines.push("补充：这只宠物最近几次得到的人格是「" + lastP.join("、") + "」，这次必须换一个完全不同的人格；哪怕照片里的动作也说得通，也要换更有画面的那个。");
+  return lines.join("\n");
 }
 
 async function callModel(dataUrl) {
@@ -443,7 +463,7 @@ async function callModel(dataUrl) {
       { role: "user", content: [{ type: "image_url", image_url: { url: dataUrl } }, { type: "text", text: buildPrompt() }] }
     ],
     temperature: 0.8,
-    max_tokens: 1900
+    max_tokens: 2400
   };
   if (CFG.provider === "zhipu") body.thinking = { type: "disabled" };
   const res = await fetch(ep.url, {
@@ -458,7 +478,12 @@ async function callModel(dataUrl) {
   const data = await res.json();
   const raw = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "";
   try {
-    return normalize(parseJSON(raw));
+    const out = normalize(parseJSON(raw));
+    const tooShort = (out.longTalk || "").length < 70 || (out.wishes || []).length < 3;
+    const keys = [out.sweetTalk, out.roast, out.longTalk].map((x) => String(x || "").replace(/[，。！？、\s]/g, "").slice(0, 12));
+    const dup = keys.some((k, i) => k && keys.some((o, j) => j !== i && o && (o === k)));
+    if ((tooShort || dup) && !shortRetried) { shortRetried = true; throw new Error("JSON_SHORT 内容重复或偏短"); }
+    return out;
   } catch (e) {
     e.isParse = true;
     throw e;
@@ -484,6 +509,7 @@ function normalize(r) {
     sweetTalk: r.sweetTalk || "你出门以后，我把你的拖鞋睡热了。",
     secret: r.secret || "你不在的时候，我睡在你的位置上。",
     roast: r.roast || "你唱歌很难听，但我每次都听完。",
+    longTalk: r.longTalk || "",
     scores: {
       trust: num(r.scores && r.scores.trust),
       depend: num(r.scores && r.scores.depend),
@@ -504,6 +530,12 @@ function normalize(r) {
     caption: r.caption || "我家这只，好像比我更懂我。"
   };
 
+  const scoreFloor = 88;
+  ["trust", "depend", "sync"].forEach((k) => {
+    const v = out.scores[k];
+    out.scores[k] = Math.max(scoreFloor, Math.min(98, v));
+  });
+
   const fallbackDim = [
     ["gaze", "眼神", "它在等你抬头", "视线越过镜头偏上，瞳孔是放松的椭圆", "你放下手机那一刻，它才开始看你"],
     ["distance", "距离", "十厘米是它的安全半径", "身体一侧贴着你，却留了一条缝", "它不想压着你，也不肯走远"],
@@ -519,22 +551,29 @@ function normalize(r) {
       : { key: f[0], label: f[1], title: f[2], evidence: f[3], insight: f[4] });
   });
 
-  out.personaSub = clampText(out.personaSub, 9);
-  out.verdict = clampText(out.verdict, 17);
-  out.sweetTalk = clampText(out.sweetTalk, 27);
-  out.secret = clampText(out.secret, 23);
-  out.roast = clampText(out.roast, 19);
-  out.quote = clampText(out.quote, 28);
-  out.caption = clampText(out.caption, 32);
-  ["trust", "depend", "sync"].forEach((k) => { out.scoreNotes[k] = clampText(out.scoreNotes[k], 22); });
-  out.contrast.youThink = clampText(out.contrast.youThink, 24);
-  out.contrast.itSees = clampText(out.contrast.itSees, 24);
+  out.personaSub = clampText(out.personaSub, 10);
+  out.verdict = clampText(out.verdict, 20);
+  out.sweetTalk = clampText(out.sweetTalk, 52);
+  out.secret = clampText(out.secret, 36);
+  out.roast = clampText(out.roast, 30);
+  out.longTalk = clampText(out.longTalk, 130);
+  out.quote = clampText(out.quote, 38);
+  out.caption = clampText(out.caption, 40);
+  ["trust", "depend", "sync"].forEach((k) => { out.scoreNotes[k] = clampText(out.scoreNotes[k], 28); });
+  out.contrast.youThink = clampText(out.contrast.youThink, 30);
+  out.contrast.itSees = clampText(out.contrast.itSees, 30);
   out.dimensions.forEach((d) => {
-    d.title = clampText(d.title, 11);
-    d.evidence = clampText(d.evidence, 34);
-    d.insight = clampText(d.insight, 28);
+    d.title = clampText(d.title, 12);
+    d.evidence = clampText(d.evidence, 40);
+    d.insight = clampText(d.insight, 34);
   });
-  out.wishes = out.wishes.map((w) => clampText(w, 17));
+  out.wishes = out.wishes.map((w) => clampText(String(w || "").replace(/[。！]$/, ""), 20)).filter(Boolean);
+  const wishPool = ["多陪你待一会儿", "零食能多给一口", "你回家先摸摸它", "周末留一个下午给它", "说话的时候蹲下来一点"];
+  while (out.wishes.length < 3) {
+    const w = wishPool.find((x) => out.wishes.indexOf(x) === -1);
+    if (!w) break;
+    out.wishes.push(w);
+  }
   return out;
 }
 
@@ -652,6 +691,8 @@ function applyPalette(name) {
   document.documentElement.style.setProperty("--accent-soft", p[0]);
 }
 
+let forceNew = false;
+
 function render(r, fromCache) {
   currentResult = r;
   const isLocked = CFG.payMode === "after" && !!photoData && !unlocked(photoData.fp);
@@ -668,9 +709,23 @@ function render(r, fromCache) {
   $("verdict").textContent = r.verdict;
   $("resultImg").src = photoData.dataUrl;
   $("rTag").textContent = fromCache ? "上次的记录 · PET'S EYES" : "PET'S EYES";
+  const ag = $("reRunBtn");
+  if (ag) ag.hidden = !fromCache;
 
   $("sweetTalk").textContent = r.sweetTalk;
   $("sweetSign").textContent = "它说 · " + name;
+
+  const lt = $("letterBox");
+  if (lt) {
+    const hasTalk = !!(r.longTalk && String(r.longTalk).trim());
+    lt.hidden = !hasTalk;
+    const p = $("longTalk");
+    if (p) p.textContent = hasTalk ? r.longTalk : "";
+  }
+  const prev = store.get("pe_last_personas", []);
+  const arr = (Array.isArray(prev) ? prev : []).filter((x) => x !== r.persona);
+  arr.push(r.persona);
+  store.set("pe_last_personas", arr.slice(-3));
 
   $("nTrust").textContent = r.scoreNotes.trust;
   $("nDepend").textContent = r.scoreNotes.depend;
@@ -731,6 +786,20 @@ function render(r, fromCache) {
 
 /* ---------------- 流程 ---------------- */
 
+$("reRunBtn").addEventListener("click", async () => {
+  if (busy || !photoData) return;
+  forceNew = true;
+  busy = true;
+  $("reRunBtn").hidden = true;
+  try {
+    await runAnalysis();
+  } catch (e) {
+    console.warn("[pet-eyes]", e);
+    forceNew = false;
+    busy = false;
+  }
+});
+
 $("startBtn").addEventListener("click", async () => {
   if (busy || !photoFile) return;
   busy = true;
@@ -746,9 +815,12 @@ $("startBtn").addEventListener("click", async () => {
     }
     pendingFp = photoData.fp;
 
-    // 1) 同一张图：直接给上次的结果
-    const rec = loadRecord(photoData.fp);
-    if (rec) { busy = false; btnTxt.textContent = oldTxt; render(rec.result, true); return; }
+    // 1) 同一张图：直接给上次的结果（点了“换一种说法”就跳过缓存）
+    if (!forceNew) {
+      const rec = loadRecord(photoData.fp);
+      if (rec) { busy = false; btnTxt.textContent = oldTxt; render(rec.result, true); return; }
+    }
+    forceNew = false;
 
     // 2) 先收费模式：先给三个读数，再要 0.98
     if (!unlocked(photoData.fp) && CFG.payMode === "before") {
@@ -769,6 +841,7 @@ $("startBtn").addEventListener("click", async () => {
 });
 
 async function runAnalysis() {
+  shortRetried = false;
   show($("modal"), false);
   $("scanImg").src = photoData.dataUrl;
   show($("screenIntro"), false);
