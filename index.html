@@ -32,9 +32,11 @@
     <div class="hero-veil" aria-hidden="true"></div>
 
     <div class="intro-inner">
-      <div class="kicker"><i></i>它眼里的你 · 一次被看见</div>
-      <h1>它不会说话<br /><em>但它一直在看你</em></h1>
-      <p class="lead">上传一张它的照片。<br />它会把看见的你，一字一句说给你听。</p>
+      <div class="hero-copy">
+        <div class="kicker"><i></i>它眼里的你 · 一次被看见</div>
+        <h1>它不会说话<br /><em>但它一直在看你</em></h1>
+        <p class="lead">上传一张它的照片。<br />它会把看见的你，一字一句说给你听。</p>
+      </div>
 
       <div class="drop" id="drop">
         <input type="file" id="file" accept="image/*" hidden />
@@ -108,6 +110,7 @@
       <h2 class="persona" id="persona">—</h2>
       <div class="persona-sub" id="personaSub">—</div>
       <p class="verdict" id="verdict"></p>
+      <button class="re-run" id="reRunBtn" hidden>这个说法不太像？让它换个说法再说一遍</button>
 
       <div class="lockbar" id="lockBar" hidden>
         <div class="lb-note">它想对你说的那些话，打码了</div>
@@ -124,6 +127,11 @@
       <div class="sweet-q">“</div>
       <p id="sweetTalk">—</p>
       <div class="sweet-sign" id="sweetSign">它说</div>
+    </div>
+
+    <div class="letter result-blur" id="letterBox">
+      <div class="sec-title">它憋了很久才说出口的一句话</div>
+      <p id="longTalk">—</p>
     </div>
 
     <div class="scores" id="scores">
