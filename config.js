@@ -48,6 +48,8 @@ window.PET_CONFIG = {
   freeMode: false,                     // 改成 true = 全场免费（自己压测时用）
 
   /* ---- 调试密钥（线上白嫖开关靠它）---- */
+  clientToken: "PT-P5G6-QE59",              // 云函数校验用，要和函数环境变量 CLIENT_TOKEN 一致
+
   devKey: "PE-9UMM-S11S",
 
   /* ---- 防抄 ---- */
