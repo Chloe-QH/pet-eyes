@@ -47,6 +47,9 @@ window.PET_CONFIG = {
   dailyLimit: 30,                      // 同一台设备每天最多调用模型 30 次（缓存命中不计数）
   freeMode: false,                     // 改成 true = 全场免费（自己压测时用）
 
+  /* ---- 调试密钥（线上白嫖开关靠它）---- */
+  devKey: "PE-9UMM-S11S",
+
   /* ---- 防抄 ---- */
   origin: "chloe-qh.github.io/pet-eyes",
   allowedHosts: [
