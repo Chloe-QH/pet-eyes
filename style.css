@@ -475,6 +475,13 @@ h1 em{
 .reading span{font-size:10px;letter-spacing:.08em;color:var(--ink-3)}
 .reading em{display:block;font-style:normal;font-size:11px;color:var(--ink-2);margin-top:3px;white-space:nowrap}
 
+.buy-btn{
+  display:block;margin:10px 0 4px;padding:14px 18px;border-radius:14px;
+  background:linear-gradient(135deg,#F09A6B,#D9764F 55%,#C25B38);
+  color:#fff;font-size:16px;font-weight:700;text-align:center;
+  box-shadow:0 8px 20px rgba(194,91,56,.28);
+}
+.buy-btn:active{transform:translateY(1px)}
 .pay-steps{margin-top:8px}
 .pay-step{display:flex;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
 .pay-step:last-child{border-bottom:0}
