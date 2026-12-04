@@ -221,24 +221,25 @@
       <div class="pay-step">
         <div class="ps-no">1</div>
         <div class="ps-body">
-          <div class="ps-title">扫码付款 <span id="payPrice2">0.98</span> 元</div>
+          <div class="ps-title">付款 <span id="payPrice2">0.98</span> 元</div>
+          <a class="buy-btn" id="buyBtn" href="#" target="_blank" rel="noopener" hidden>去下单 ￥<span id="payPrice4">0.98</span> →</a>
           <div class="pay-qr" id="payQr">
             <img id="payImg" alt="收款码" hidden />
             <div class="pay-qr-missing" id="payQrMissing">
-              <b>收款码还没放进来</b>
-              把微信/支付宝收款码存成 <code>assets/pay.png</code>
+              <b>购买通道还在开通中</b>
+              开通后会在这里放上购买按钮，下单付款就能拿到码
             </div>
           </div>
-          <div class="ps-note">付款时备注一个名字，方便对账</div>
+          <div class="ps-note" id="payNote1">微信/支付宝都行，付款后自动出码，不用等我回消息</div>
         </div>
       </div>
 
       <div class="pay-step">
         <div class="ps-no">2</div>
         <div class="ps-body">
-          <div class="ps-title">拿到兑换码</div>
-          <div class="ps-note" id="payContact">付款后把截图发到小红书私信，看到就回你一个兑换码。</div>
-          <a class="ps-link" id="autoCodeLink" href="#" hidden>或在发卡页自助拿码 →</a>
+          <div class="ps-title">拿到解锁码</div>
+          <div class="ps-note" id="payContact">付款成功页会直接显示一串像 <b>9U93-6W6J</b> 的码，复制它。</div>
+          <a class="ps-link" id="autoCodeLink" href="#" hidden>没看到码？点这里查 →</a>
         </div>
       </div>
 
