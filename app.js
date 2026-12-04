@@ -497,12 +497,41 @@ async function callModel(dataUrl) {
   }
 }
 
+// 从第一个 { 开始做括号配对（忽略字符串里的括号），只取第一个完整对象。
+// 模型有时会在 JSON 后面再补一段说明、甚至再给一个对象，用 lastIndexOf("}") 会切坏。
+function sliceObject(s) {
+  const start = s.indexOf("{");
+  if (start < 0) return s;
+  let depth = 0, inStr = false, esc = false;
+  for (let i = start; i < s.length; i++) {
+    const c = s[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (c === "\\") esc = true;
+      else if (c === '"') inStr = false;
+      continue;
+    }
+    if (c === '"') { inStr = true; continue; }
+    if (c === "{") depth++;
+    else if (c === "}") {
+      depth--;
+      if (depth === 0) return s.slice(start, i + 1);
+    }
+  }
+  return s.slice(start); // 没闭合：交给 JSON.parse 抛错，触发重试
+}
+
 function parseJSON(raw) {
   let s = String(raw).trim();
   s = s.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
-  const a = s.indexOf("{"), b = s.lastIndexOf("}");
-  if (a >= 0 && b > a) s = s.slice(a, b + 1);
-  return JSON.parse(s);
+  const body = sliceObject(s);
+  try {
+    return JSON.parse(body);
+  } catch (e) {
+    // 兜底一：全角引号常见，转半角再试一次
+    const fixed = body.replace(/[\u201c\u201d]/g, '"');
+    return JSON.parse(fixed);
+  }
 }
 
 function normalize(r) {
