@@ -156,8 +156,12 @@ let busy = false;
 let pendingFp = "";
 let cardTab = "moments";
 
-const isAdmin = store.get("pe_admin", 0) === 1 || /admin=1/.test(location.search) || /free=1/.test(location.search);
-if (/admin=1/.test(location.search)) store.set("pe_admin", 1);
+const DEV_KEY = String(CFG.devKey || "").trim();
+const isLocalHost = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const devOk = isLocalHost || (!!DEV_KEY && QS.get("key") === DEV_KEY);
+const isAdmin = devOk && (store.get("pe_admin", 0) === 1 || QS.get("admin") === "1" || QS.get("free") === "1");
+if (!devOk) store.del("pe_admin");
+if (devOk && QS.get("admin") === "1") store.set("pe_admin", 1);
 
 /* ---------------- 域名锁（防整站被抄走直接用） ---------------- */
 
@@ -1424,7 +1428,7 @@ $("downloadBtn").addEventListener("click", () => {
 /* ---------------- 本地预览 / 调试 ---------------- */
 
 (function devHook() {
-  if (!/dev=1/.test(location.search)) return;
+  if (!devOk || QS.get("dev") !== "1") return;
   if (/qa=1/.test(location.search)) {
     const s = document.createElement("style");
     s.textContent = "*{animation:none!important;transition:none!important}";
@@ -1447,7 +1451,7 @@ $("downloadBtn").addEventListener("click", () => {
 (function debugEntry() {
   if (resolveEndpoint().url) return;
   const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === "file:";
-  if (!local && !/dev=1/.test(location.search)) return;
+  if (!local && !(devOk && QS.get("dev") === "1")) return;
   const link = $("devLink");
   if (!link) return;
   link.hidden = false;
