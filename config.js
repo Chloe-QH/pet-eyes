@@ -40,7 +40,7 @@ window.PET_CONFIG = {
   payMode: "after",                    // after = 先把结果跑出来、正文打码、付费解锁（推荐）
                                        // before = 上传后先收费再跑模型
   payImage: "assets/pay.png",          // 你的微信/支付宝收款码
-  contactText: "付款成功页会直接显示一串像 9U93-6W6J 的码，复制它。",
+  contactText: "付款成功页会直接显示一串像 K7Q2-M9XD 的码，复制它。",
   autoCodeUrl: "",                    // 发卡/查单页链接（面包多订单页同理）
   buyUrl: "https://mbd.pub/o/bread/YZaXkpdqbA==",                          // 面包多商品链接：填上后付费抽屉首步变成「去下单」按钮
 
