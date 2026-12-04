@@ -1035,6 +1035,7 @@ function openPay(st, mode) {
 
   $("payPrice").textContent = PRICE;
   $("payPrice2").textContent = PRICE;
+  if ($("payPrice4")) $("payPrice4").textContent = PRICE;
   if (CFG.contactText) $("payContact").textContent = CFG.contactText;
 
   $("payKicker").textContent = after ? "结果已经出来了" : "它已经抬头了";
@@ -1046,6 +1047,14 @@ function openPay(st, mode) {
     const ac = $("autoCodeLink");
     ac.href = CFG.autoCodeUrl;
     ac.hidden = false;
+  }
+  // 有平台商品链接时：主入口变成按钮，收款码和"等我回消息"全部让位
+  const buy = $("buyBtn");
+  if (CFG.buyUrl) {
+    buy.href = CFG.buyUrl;
+    buy.hidden = false;
+    $("payQr").hidden = true;
+    $("payNote1").textContent = "平台下单，付款后立刻出码，不用等我回消息";
   }
 
   show($("paySheet"), true);
