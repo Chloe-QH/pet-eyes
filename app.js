@@ -472,7 +472,10 @@ async function callModel(dataUrl) {
   if (CFG.provider === "zhipu") body.thinking = { type: "disabled" };
   const res = await fetch(ep.url, {
     method: "POST",
-    headers: Object.assign({ "Content-Type": "application/json" }, ep.key ? { Authorization: "Bearer " + ep.key } : {}),
+    headers: Object.assign(
+      { "Content-Type": "application/json", "X-Pet-Token": String(CFG.clientToken || "") },
+      ep.key ? { Authorization: "Bearer " + ep.key } : {}
+    ),
     body: JSON.stringify(body)
   });
   if (!res.ok) {
