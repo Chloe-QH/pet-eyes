@@ -61,6 +61,9 @@
           <select id="petKind">
             <option value="猫">猫</option>
             <option value="狗">狗</option>
+            <option value="兔">兔</option>
+            <option value="仓鼠">仓鼠</option>
+            <option value="鸟">鸟</option>
             <option value="其他小动物">其他小动物</option>
           </select>
         </label>
@@ -279,8 +282,28 @@
 
 <footer class="foot">
   <span>宠物眼中的你</span><span class="sep">·</span><span>宠物的口吻，人的心</span>
+  <button class="foot-link" id="privacyLink">隐私与免责</button>
   <span class="dev" id="devLink" hidden>接入模型</span>
 </footer>
+
+<!-- ================= 隐私与免责 ================= -->
+<div class="sheet" id="legalSheet" hidden>
+  <div class="sheet-bg" data-close-legal></div>
+  <div class="sheet-body legal-body">
+    <div class="sheet-grip"></div>
+    <div class="legal-head">
+      <h3>隐私与免责</h3>
+      <button class="legal-close" data-close-legal aria-label="关闭">×</button>
+    </div>
+    <div class="legal-text">
+      <p><b>照片怎么用</b><br />你上传的照片只用来生成这一次的结果。它会以压缩后的形式发到模型接口做识别，不会存进我们的服务器，也不会用于训练。生成过的结果会以“缩略图 + 文字”缓存在你自己的浏览器里，方便你下次打开还能看到，清掉浏览器缓存就会消失。</p>
+      <p><b>我们不收什么</b><br />不需要注册，不收手机号、不收位置、不收通讯录。付款走平台，我们看不到你的支付信息。</p>
+      <p><b>内容性质</b><br />所有文字由 AI 根据照片生成，是以宠物口吻写的趣味内容，仅供娱乐，不构成对宠物健康、行为、喂养、训练的任何专业判断，也不构成对你本人的评价。宠物有异常请找兽医。</p>
+      <p><b>请上传你自己的宠物</b><br />不要上传别人的宠物、人脸特写或带个人信息的画面。上传即表示你确认对这张照片有使用权。</p>
+      <p><b>退款</b><br />这是即时解锁的虚拟内容，解锁后不支持退款。如果码用不了，把订单号发给客服，我们补发。</p>
+    </div>
+  </div>
+</div>
 
 <canvas id="work" hidden></canvas>
 
