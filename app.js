@@ -354,6 +354,7 @@ function quotaUse() {
 function unlocked(fp) {
   if (isAdmin) return true;
   if (CFG.freeMode) return true;
+  if (store.get("pe_paid_credit")) { markUnlocked(fp); store.set("pe_paid_credit", ""); return true; }
   const list = store.get("pe_unlocked", []);
   return list.indexOf(fp) !== -1;
 }
@@ -1050,7 +1051,16 @@ function openPay(st, mode) {
   }
   // 有平台商品链接时：主入口变成按钮，收款码和"等我回消息"全部让位
   const buy = $("buyBtn");
-  if (CFG.buyUrl) {
+  const ways = $("payWays");
+  if (CFG.payEnabled) {
+    // 站内直接收银（面包多Pay）：微信/支付宝两个按钮，付完自动回来
+    if (ways) ways.hidden = false;
+    buy && (buy.hidden = true);
+    $("payQr").hidden = true;
+    $("payNote1").textContent = "点上面任一按钮，付款后自动回来解锁，不用输码、不用注册账号。";
+    $("payContact").innerHTML = "付完若没自动解锁，等几秒它会自己查。也可以直接输码兜底。";
+  } else if (CFG.buyUrl) {
+    if (ways) ways.hidden = true;
     buy.href = CFG.buyUrl;
     buy.hidden = false;
     $("payQr").hidden = true;
@@ -1081,30 +1091,116 @@ $("codeBtn").addEventListener("click", () => {
   const v = $("codeInput").value;
   const msg = $("codeMsg");
   if (verifyCode(v)) {
-    markUnlocked(pendingFp);
-    msg.style.color = "#7ED9A8";
-    msg.textContent = "解锁成功，它要继续说了…";
-    $("codeBtn").disabled = true;
-    setTimeout(async () => {
-      closePay();
-      $("codeBtn").disabled = false;
-      $("codeInput").value = "";
-      if (currentResult && !$("screenResult").hidden) {
-        // 结果已经在本地了，直接去码，不重复花钱
-        render(currentResult, false);
-        saveRecord(currentResult, photoData && photoData.thumb);
-        window.scrollTo({ top: 0 });
-        busy = false;
-      } else {
-        busy = true;
-        await runAnalysis();
-      }
-    }, 600);
+    finishUnlock();
   } else {
     msg.style.color = "#E0806A";
     msg.textContent = "这个码对不上，检查一下有没有少字符，或者换个码试试。";
   }
 });
+
+// 支付宝或微信付完自动回来时的收尾（码和 API 支付共用同一条解锁路径）
+function finishUnlock() {
+  const msg = $("codeMsg");
+  if (msg) {
+    msg.style.color = "#7ED9A8";
+    msg.textContent = "解锁成功，它要继续说了…";
+  }
+  markUnlocked(pendingFp);
+  store.set("pe_paid_credit", "");
+  $("codeBtn").disabled = true;
+  setTimeout(async () => {
+    closePay();
+    $("codeBtn").disabled = false;
+    $("codeInput").value = "";
+    if (currentResult && !$("screenResult").hidden) {
+      render(currentResult, false);
+      saveRecord(currentResult, photoData && photoData.thumb);
+      window.scrollTo({ top: 0 });
+      busy = false;
+    } else {
+      busy = true;
+      await runAnalysis();
+    }
+  }, 600);
+}
+
+/* ---------------- 面包多Pay 收银台（CFG.payEnabled 打开后启用） ---------------- */
+
+function payApi(payload) {
+  return fetch(CFG.endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Pet-Token": CFG.clientToken },
+    body: JSON.stringify(payload),
+  }).then((r) => r.json()).catch(() => null);
+}
+
+async function startPay(channel) {
+  const msg = $("codeMsg");
+  const wxBtn = $("payWxBtn"), aliBtn = $("payAliBtn");
+  wxBtn.disabled = aliBtn.disabled = true;
+  msg.style.color = "#8A7566";
+  msg.textContent = "正在打开支付页面…";
+  try {
+    const r = await payApi({ a: "pay_create", channel: channel });
+    if (!r || r.enabled === false || !r.outTradeNo || (!r.h5url && !r.form)) {
+      msg.style.color = "#E0806A";
+      msg.textContent = "支付通道暂时不可用，请用下面的兑换码方式，或稍后再试。";
+      return;
+    }
+    store.set("pe_pending_order", r.outTradeNo);
+    if (r.channel === "h5" && r.h5url) {
+      window.location.href = r.h5url;
+      return;
+    }
+    if (r.form) {
+      const holder = $("payFormHolder");
+      holder.hidden = false;
+      holder.innerHTML = r.form;
+      const f = holder.querySelector("form");
+      if (f) f.submit();
+    }
+  } finally {
+    wxBtn.disabled = aliBtn.disabled = false;
+  }
+}
+
+$("payWxBtn").addEventListener("click", () => startPay("h5"));
+$("payAliBtn").addEventListener("click", () => startPay("alipay"));
+
+// 付完回到站点：带 ?paid= 或本地还有待确认订单，就去查一次
+async function confirmPaidOrder() {
+  const q = new URLSearchParams(location.search);
+  const fromUrl = q.get("paid");
+  const pending = fromUrl || store.get("pe_pending_order");
+  if (!pending) return;
+  const r = await payApi({ a: "pay_verify", outTradeNo: pending });
+  if (r && r.paid) {
+    store.set("pe_paid_credit", pending);
+    store.set("pe_pending_order", "");
+    if (fromUrl) {
+      q.delete("paid");
+      const s = q.toString();
+      history.replaceState({}, "", location.pathname + (s ? "?" + s : ""));
+    }
+    if (pendingFp || (currentResult && !$("screenResult").hidden) || store.get("pe_last_unlock_pending")) {
+      openPay(null, "after");
+      finishUnlock();
+    } else {
+      const msgTip = document.createElement("div");
+      msgTip.className = "paid-tip";
+      msgTip.textContent = "付款已确认：再上传一张照片，这次会直接出全文。";
+      document.body.appendChild(msgTip);
+      setTimeout(() => msgTip.remove(), 5000);
+    }
+  } else {
+    const msg = $("codeMsg");
+    if (msg && !$("paySheet").hidden) {
+      msg.style.color = "#E0806A";
+      msg.textContent = "还没查到这笔付款，如果是刚付完，等几秒再点上面的按钮，或直接输码。";
+    }
+  }
+}
+window.addEventListener("load", () => { setTimeout(confirmPaidOrder, 1200); });
 $("codeInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("codeBtn").click(); });
 
 /* ---------------- 结果页操作 ---------------- */
