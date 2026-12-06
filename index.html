@@ -19,6 +19,17 @@
 <div class="aura" id="aura" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 
+<!-- 微信内引导：微信里付不了款，先请人换浏览器 -->
+<div class="wx-mask" id="wxMask" hidden>
+  <div class="wx-card">
+    <div class="wx-emoji">🫧</div>
+    <h2>微信里付不了款</h2>
+    <p>点右上角 <b>「···」</b> → 选 <b>「在浏览器打开」</b>，就能正常付款和看完整结果。</p>
+    <button class="wx-copy" id="wxCopy" type="button">复制网址，去浏览器粘贴</button>
+    <button class="wx-skip" id="wxSkip" type="button">先随便看看，不付钱</button>
+  </div>
+</div>
+
 <header class="topbar">
   <div class="brand"><span class="brand-eye"></span><span>宠物眼中的你</span><em>PET'S EYES</em></div>
   <div class="brand-right" id="brandRight"></div>
