@@ -1246,47 +1246,60 @@ $("quickSaveBtn").addEventListener("click", async () => {
   txt.textContent = "正在生成…";
   try {
     await drawCard(currentResult, "moments");
-    const cv = $("cardCanvas");
-    const blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.92));
-    const file = new File([blob], "宠物眼中的你.jpg", { type: "image/jpeg" });
-    // 手机上有系统分享就用系统分享（可以直接存相册/发微信）
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
+    showCardImage();
+    let shared = false;
+    try {
+      const file = await canvasFile("image/jpeg", 0.92);
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title: "宠物眼中的你" });
-        txt.textContent = "已保存 ✓";
-      } catch (e) {
-        if (e && e.name === "AbortError") { txt.textContent = old; return; }
-        await fallbackSave(blob);
+        shared = true;
         txt.textContent = "已保存 ✓";
       }
-    } else {
-      await fallbackSave(blob);
-      txt.textContent = "已保存 ✓";
+    } catch (e) {
+      if (e && e.name === "AbortError") { txt.textContent = old; return; }
+    }
+    if (!shared) {
+      // 系统分享用不了（内置浏览器/老系统）：直接给一张可长按保存的图
+      await fallbackSave(null);
     }
     setTimeout(() => { txt.textContent = old; }, 2600);
   } catch (e) {
     console.warn(e);
-    toast("保存失败，可以用下面的「做一张分享卡」长按保存");
     txt.textContent = old;
+    showCardImage();
+    show($("modal"), true);
+    document.body.style.overflow = "hidden";
+    toast("长按图片 → 保存到相册");
   }
 });
 
 async function fallbackSave(blob) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "宠物眼中的你.jpg";
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 3000);
-  // 微信/部分浏览器不认下载：把图换成可长按的 <img>，让用户长按存相册
-  const cv = $("cardCanvas");
-  $("cardImg").src = cv.toDataURL("image/jpeg", 0.92);
-  show($("cardImg"), true);
-  show($("cardCanvas"), false);
+  // 不再用 a.download（手机内置浏览器经常静默失败），统一改成「可长按的图」
+  showCardImage();
   show($("modal"), true);
   document.body.style.overflow = "hidden";
   toast("长按图片 → 保存到相册");
+  return blob;
+}
+
+// 把 canvas 内容换成一张真实图片贴到弹层里，手机长按即可存相册
+function showCardImage(type) {
+  const cv = $("cardCanvas");
+  if (!cv) return;
+  $("cardImg").src = cv.toDataURL(type || "image/jpeg", 0.92);
+  show($("cardImg"), true);
+  show($("cardCanvas"), false);
+}
+
+// canvas → File，供系统分享用
+function canvasFile(type, quality) {
+  const cv = $("cardCanvas");
+  return new Promise((resolve, reject) => {
+    cv.toBlob((blob) => {
+      if (!blob) { reject(new Error("canvas export failed")); return; }
+      resolve(new File([blob], "宠物眼中的你.jpg", { type: blob.type || "image/jpeg" }));
+    }, type || "image/jpeg", quality == null ? 0.92 : quality);
+  });
 }
 
 $("againBtn").addEventListener("click", () => {
@@ -1329,8 +1342,7 @@ $("copyBtn").addEventListener("click", async () => {
 $("cardBtn").addEventListener("click", async () => {
   if (!currentResult) return;
   await drawCard(currentResult, cardTab);
-  show($("cardImg"), false);
-  show($("cardCanvas"), true);
+  showCardImage();
   show($("modal"), true);
   document.body.style.overflow = "hidden";
 });
@@ -1344,8 +1356,7 @@ function closeModal() { show($("modal"), false); document.body.style.overflow = 
     t.classList.add("on");
     cardTab = t.dataset.tab;
     if (currentResult) await drawCard(currentResult, cardTab);
-    show($("cardImg"), false);
-    show($("cardCanvas"), true);
+    showCardImage();
     $("cardBtn").querySelector(".cta-txt").textContent =
       "做一张分享卡";
   });
@@ -1574,8 +1585,20 @@ function hexA(hex, a) {
   return "rgba(" + r + "," + g + "," + b + "," + a + ")";
 }
 
-$("downloadBtn").addEventListener("click", () => {
-  $("downloadBtn").href = $("cardCanvas").toDataURL("image/png");
+$("downloadBtn").addEventListener("click", async (ev) => {
+  ev.preventDefault();
+  try {
+    const file = await canvasFile("image/png", 1);
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "宠物眼中的你" });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+  }
+  // 分享用不了就靠长按这张图
+  showCardImage("image/png");
+  toast("长按上面的图片 → 保存到相册");
 });
 
 /* ---------------- 光晕跟随 ---------------- */
