@@ -1089,6 +1089,20 @@ function openPay(st, mode) {
     $("payQr").hidden = true;
     $("payNote1").textContent = "点上面任一按钮，付款后自动回来解锁，不用输码、不用注册账号。";
     $("payContact").innerHTML = "付完若没自动解锁，等几秒它会自己查。也可以直接输码兜底。";
+  } else if (CFG.shopName) {
+    // 平台店铺模式（小红书）：付款在平台里完成，付完自动发货给码
+    if (ways) ways.hidden = true;
+    $("payQr").hidden = true;
+    if (CFG.shopUrl) {
+      buy.href = CFG.shopUrl;
+      buy.target = "_blank";
+      buy.hidden = false;
+      buy.innerHTML = "去" + CFG.shopName + "下单 ￥" + PRICE + " →";
+      $("payNote1").innerHTML = "在" + CFG.shopName + "付完会自动发货，你会收到一串像 <b>9U93-6W6J</b> 的码";
+    } else {
+      buy.hidden = true;
+      $("payNote1").innerHTML = "打开" + CFG.shopName + "那条笔记，点「立即购买」￥" + PRICE + "，付完自动发货出码（微信、支付宝都行）";
+    }
   } else if (CFG.buyUrl) {
     if (ways) ways.hidden = true;
     buy.href = CFG.buyUrl;
@@ -1675,6 +1689,13 @@ window.addEventListener("resize", () => {
 });
 
 /* 初始化 */
+// 小红书自动发货会带 ?code=XXXX-XXXX 进来，落地就记一次解锁额度，用户不用再输
+(function codeFromLink() {
+  const c = QS.get("code") || QS.get("k");
+  if (!c || !verifyCode(c)) return;
+  store.set("pe_paid_credit", "link");
+})();
+
 $("ctaPrice").textContent = "￥" + PRICE + " / 次";
 renderLastRecord();
 
@@ -1684,6 +1705,7 @@ renderLastRecord();
   const inWx = /MicroMessenger/i.test(ua);
   if (!inWx) return;
   if (CFG.freeMode || QS.get("demo") === "1") return;
+  if (!CFG.payEnabled) return; // 付款在平台里完成时，微信里照常看，不用拦
   const mask = $("wxMask");
   if (!mask) return;
   mask.hidden = false;
