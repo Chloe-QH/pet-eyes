@@ -490,11 +490,19 @@ async function callModel(dataUrl) {
   const data = await res.json();
   const raw = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "";
   try {
-    const out = normalize(parseJSON(raw));
+    const parsed = parseJSON(raw);
+    const out = normalize(parsed);
     const tooShort = (out.longTalk || "").length < 70 || (out.wishes || []).length < 3;
     const keys = [out.sweetTalk, out.roast, out.longTalk].map((x) => String(x || "").replace(/[，。！？、\s]/g, "").slice(0, 12));
     const dup = keys.some((k, i) => k && keys.some((o, j) => j !== i && o && (o === k)));
-    if ((tooShort || dup) && !shortRetried) { shortRetried = true; throw new Error("JSON_SHORT 内容重复或偏短"); }
+    // 五个维度的 title 撞车时，模型这轮基本在偷懒，重跑一次
+    const rawTitles = (Array.isArray(parsed.dimensions) ? parsed.dimensions : [])
+      .map((d) => String((d && d.title) || "").trim()).filter(Boolean);
+    const dupDim = rawTitles.length >= 4 && new Set(rawTitles).size < rawTitles.length;
+    if ((tooShort || dup || dupDim) && !shortRetried) {
+      shortRetried = true;
+      throw new Error(dupDim ? "JSON_SHORT 五个维度标题重复" : "JSON_SHORT 内容重复或偏短");
+    }
     return out;
   } catch (e) {
     e.isParse = true;
