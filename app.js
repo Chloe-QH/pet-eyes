@@ -46,7 +46,9 @@ const SYSTEM_PROMPT = [
   "care 照料：它的状态暴露了人怎么待它（精致/松弛/放养/过度紧张）",
   "home 家的秩序：从背景读这个家的日子（克制/丰盛/临时感/有收藏癖）",
   "role 角色：人在它心里是谁（父母/室友/玩伴/安全基地/饭票）",
-  "五个 dimensions 的 title 不许用形容词短语（精致、克制、丰盛、审视），要写成它心里的一句嘀咕，主语必须是“你”或“它眼里的你”，8 字内，例如“你把它当宝贝”“你把这个家收得干净”“它挨着你才安心”；不能写成它自己的状态（不能写“我的安全基地”）；照这个句式写，但内容必须来自照片。evidence 只写看见的事实，insight 要写出“所以它其实很在乎你”这一层；五条 insight 必须各写各的，不能出现两句一模一样、只换主语或只改几个字的句子。",
+  "五个 dimensions 的 title 不许用形容词短语（精致、克制、丰盛、审视），要写成它心里的一句嘀咕，主语必须是“你”或“它眼里的你”，8 字内，例如“你把它当宝贝”“你把这个家收得干净”“它挨着你才安心”；不能写成它自己的状态（不能写“我的安全基地”）；照这个句式写，但内容必须来自照片。evidence 只写看见的事实，insight 要写出“所以它其实很在乎你”这一层；五个 title、五条 evidence、五条 insight 必须五个都各不相同，任何两条只要出现一样的一句话就整条作废重写。",
+  "",
+  "【五个 title 必须各说各的：眼神篇 Title 讲它怎么看人；距离篇讲它待在多近；照料篇讲你把它的毛/耳朵/爪子养成了什么状态；家的秩序篇讲这个家的布置；角色篇讲你在它心里是谁。禁止把同一句“你把这个家收得干净”“你把它当宝贝”套在好几个维度上。】",
   "",
   "【人格必须从这 16 个短名里选一个，不许自创；persona 字段只写短名，不要带括号副标题】",
   "人形暖炉（把你当会发热的东西，天冷必须贴着）；长期饭票（你等于开饭的那个人，爱里带点现实的算计）；移动沙发（你的腿、肚子、膝盖就是它的床，趴在笼外/栖木上也算）；边界感室友（亲近但留分寸，各有各的空间）；焦虑型家长（你一出门它守着门）；零食供应商（它对你的爱从胃开始）；家里的第二只动物（它觉得你们是同类，平起平坐）；情绪中转站（你的坏情绪它都接住了）；巢穴设计师（它负责给这个家踩点、占位、铺窝）；高定保姆（它认为你在伺候它，服务很到位）；老友（多年默契，不腻不散）；跟屁虫（你走到哪它跟到哪，连上厕所都要守门）；门口哨兵（你出门它就上岗，一有动静先报信）；呼噜发电机（一靠近你就开始响，声音比话多）；被窝管理员（床是它的辖区，你只是被批准入睡的人）；观察员（远远看着你、研究你）。",
@@ -596,6 +598,16 @@ function normalize(r) {
     out.dimensions.push(hit
       ? { key: f[0], label: f[1], title: hit.title || f[2], evidence: hit.evidence || f[3], insight: hit.insight || f[4] }
       : { key: f[0], label: f[1], title: f[2], evidence: f[3], insight: f[4] });
+  });
+  // 去重：五个维度的 title / evidence / insight 不许互相重复，重复的那条退回该维度的专属兜底文案
+  out.dimensions.forEach((d, i) => {
+    const f = fallbackDim[i];
+    const prevT = out.dimensions.slice(0, i).map((x) => x.title);
+    const prevE = out.dimensions.slice(0, i).map((x) => x.evidence);
+    const prevI = out.dimensions.slice(0, i).map((x) => x.insight);
+    if (prevT.indexOf(d.title) !== -1) d.title = f[2];
+    if (prevE.indexOf(d.evidence) !== -1) d.evidence = f[3];
+    if (prevI.indexOf(d.insight) !== -1) d.insight = f[4];
   });
 
   out.personaSub = clampText(out.personaSub, 10);
