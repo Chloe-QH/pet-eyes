@@ -1677,3 +1677,27 @@ window.addEventListener("resize", () => {
 /* 初始化 */
 $("ctaPrice").textContent = "￥" + PRICE + " / 次";
 renderLastRecord();
+
+/* 微信里进站：微信不让外部支付，先引导换浏览器，避免白跑一次 */
+(function wechatGate() {
+  const ua = navigator.userAgent || "";
+  const inWx = /MicroMessenger/i.test(ua);
+  if (!inWx) return;
+  if (CFG.freeMode || QS.get("demo") === "1") return;
+  const mask = $("wxMask");
+  if (!mask) return;
+  mask.hidden = false;
+  const url = location.origin + location.pathname;
+  $("wxCopy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      $("wxCopy").textContent = "已复制，去浏览器粘贴打开 ✓";
+    } catch (e) {
+      $("wxCopy").textContent = "长按本页网址复制： " + url;
+    }
+  });
+  $("wxSkip").addEventListener("click", () => {
+    mask.hidden = true;
+    toast("可以先看界面，付款需要到浏览器里做");
+  });
+})();
