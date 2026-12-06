@@ -39,10 +39,12 @@ window.PET_CONFIG = {
   price: "0.98",
   payMode: "after",                    // after = 先把结果跑出来、正文打码、付费解锁（推荐）
                                        // before = 上传后先收费再跑模型
-  payImage: "assets/pay.png",          // 你的微信/支付宝收款码
-  contactText: "付款成功页会直接显示一串像 K7Q2-M9XD 的码，复制它。",
+  payImage: "",                        // 收款码模式才填（现在走小红书店铺，留空）
+  contactText: "小红书付完会自动发货给你一串像 9U93-6W6J 的码，复制它（连横杠一起）。",
   autoCodeUrl: "",                    // 发卡/查单页链接（面包多订单页同理）
-  buyUrl: "https://mbd.pub/o/bread/YZaXkpdqbA==",                          // 面包多商品链接：填上后付费抽屉首步变成「去下单」按钮
+  shopName: "小红书",                   // 平台店铺名（小红书 / 抖音小店…）
+  shopUrl: "",                          // 上架后的商品链接，粘到这里，付费抽屉第 1 步会变成「去小红书下单」按钮
+  buyUrl: "",                          // 面包多商品链接：填上后付费抽屉首步变成「去下单」按钮
   payEnabled: false,                                                        // 站内收银台（面包多Pay）：审核通过、云函数配好 MBD_APPID/APPKEY 后改 true
 
   /* ---- 额度 ---- */
