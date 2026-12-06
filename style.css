@@ -635,3 +635,18 @@ h1 em{
 }
 
 #cardImg { width: 100%; height: auto; display: block; border-radius: 16px; }
+
+.pay-ways{display:flex;gap:10px;margin:10px 0 4px}
+.pay-ways .buy-btn{flex:1;margin:0;font-size:15px;padding:13px 10px}
+.pay-alt{
+  background:#fff;color:#D9764F;border:1px solid rgba(217,118,79,.45);
+  box-shadow:none;
+}
+.pay-alt:active{transform:translateY(1px)}
+#payFormHolder{display:none}
+.paid-tip{
+  position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99;
+  background:#33261F;color:#FBF6EE;font-size:13px;line-height:1.5;
+  padding:10px 16px;border-radius:12px;box-shadow:0 10px 24px rgba(51,38,31,.25);
+  max-width:88vw;text-align:center;
+}
