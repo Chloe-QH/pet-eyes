@@ -43,6 +43,7 @@ window.PET_CONFIG = {
   contactText: "付款成功页会直接显示一串像 K7Q2-M9XD 的码，复制它。",
   autoCodeUrl: "",                    // 发卡/查单页链接（面包多订单页同理）
   buyUrl: "https://mbd.pub/o/bread/YZaXkpdqbA==",                          // 面包多商品链接：填上后付费抽屉首步变成「去下单」按钮
+  payEnabled: false,                                                        // 站内收银台（面包多Pay）：审核通过、云函数配好 MBD_APPID/APPKEY 后改 true
 
   /* ---- 额度 ---- */
   dailyLimit: 30,                      // 同一台设备每天最多调用模型 30 次（缓存命中不计数）
