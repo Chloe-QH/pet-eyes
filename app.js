@@ -1054,7 +1054,7 @@ function openPay(st, mode) {
     buy.href = CFG.buyUrl;
     buy.hidden = false;
     $("payQr").hidden = true;
-    $("payNote1").textContent = "平台下单，付款后立刻出码，不用等我回消息";
+    $("payNote1").textContent = "付款前需登录/注册面包多（手机号即可，约 1 分钟），付完立刻出码";
   }
 
   show($("paySheet"), true);
