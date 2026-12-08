@@ -1098,7 +1098,7 @@ function openPay(st, mode) {
       buy.target = "_blank";
       buy.hidden = false;
       buy.innerHTML = "去" + CFG.shopName + "下单 ￥" + PRICE + " →";
-      $("payNote1").innerHTML = "在" + CFG.shopName + "付完会自动发货，你会收到一串像 <b>9U93-6W6J</b> 的码";
+      $("payNote1").innerHTML = "在" + CFG.shopName + "付完会自动发货，你会收到一串像 <b>K7Q2-M9XD</b> 的码";
     } else {
       buy.hidden = true;
       $("payNote1").innerHTML = "打开" + CFG.shopName + "那条笔记，点「立即购买」￥" + PRICE + "，付完自动发货出码（微信、支付宝都行）";
