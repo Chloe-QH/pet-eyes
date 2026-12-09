@@ -43,7 +43,7 @@ window.PET_CONFIG = {
   contactText: "小红书付完会自动发货给你一串像 K7Q2-M9XD 的码，复制它（连横杠一起）。",
   autoCodeUrl: "",                    // 发卡/查单页链接（面包多订单页同理）
   shopName: "小红书",                   // 平台店铺名（小红书 / 抖音小店…）
-  shopUrl: "",                          // 上架后的商品链接，粘到这里，付费抽屉第 1 步会变成「去小红书下单」按钮
+  shopUrl: "https://xhslink.cn/o/2g8SR96hl7I",   // 小红书上架后的链接（现用笔记链接：打开笔记下滑即商品卡）
   buyUrl: "",                          // 面包多商品链接：填上后付费抽屉首步变成「去下单」按钮
   payEnabled: false,                                                        // 站内收银台（面包多Pay）：审核通过、云函数配好 MBD_APPID/APPKEY 后改 true
 
