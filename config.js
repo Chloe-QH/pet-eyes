@@ -54,7 +54,7 @@ window.PET_CONFIG = {
   /* ---- 调试密钥（线上白嫖开关靠它）---- */
   clientToken: "PT-P5G6-QE59",              // 云函数校验用，要和函数环境变量 CLIENT_TOKEN 一致
 
-  devKey: "PE-9UMM-S11S",
+  devKey: "PE-8YZ6-KM8C",
 
   /* ---- 防抄 ---- */
   origin: "chloe-qh.github.io/pet-eyes",
